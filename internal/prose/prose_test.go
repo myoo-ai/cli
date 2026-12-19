@@ -357,6 +357,8 @@ func TestRules(t *testing.T) {
 		{"clause for adjective", "There are 3 logins nobody has yet accounted for.", "en", []string{"clause-for-adjective L1:20-L1:44 nobody has yet accounted"}},
 		{"regard instruction", "Treat those stores as affected.", "en", []string{"regard-instruction L1:1-L1:31 Treat those stores as affected"}},
 		{"corporate jargon", "We utilize the API to obtain the logs.", "en", []string{"corporate-jargon L1:4-L1:11 utilize", "corporate-jargon L1:23-L1:29 obtain"}},
+		{"regarding", "Regarding the export, we fixed the dates.", "en", nil},
+		{"formal preposition", "With regard to the export, we agree.", "en", []string{"corporate-jargon L1:1-L1:15 With regard to"}},
 		{"heading commentary", "## The timestamp problem, stated up front\n\nText.", "en", []string{"heading-commentary L1:25-L1:42 , stated up front"}},
 		{"rule of three with articles", "The attacker read the database, the logs and the backups.", "en", []string{"rule-of-three L1:19-L1:57 the database, the logs and the backups"}},
 		{"intro phrase and a pair", "After the reset, the attacker and the admin logged in.", "en", nil},
@@ -519,6 +521,48 @@ func TestIgnoreAndLang(t *testing.T) {
 	}
 	if _, err := runCmd(t, readmeSample, "--lang=English"); command.ExitCode(err) != 2 {
 		t.Errorf("invalid --lang: err = %v; want usage error", err)
+	}
+}
+
+func TestEmailClosings(t *testing.T) {
+	for _, tt := range []struct {
+		name, input string
+		want        int
+	}{
+		{"closing", "Hi Lee,\n\nI've updated the file.\n\nHope this helps!\n", 0},
+		{"questions", "Let me know if you have any questions.", 0},
+		{"signature", "Please let me know if you have any other questions.  \r\n\r\nKind regards,  \r\nPat\r\n", 0},
+		{"signature delimiter", "I hope this helps.\n\n-- \nPat", 0},
+		{"inline", "I checked the file. Hope this helps!", 1},
+		{"more body", "Hope this helps!\n\nWe have another question.", 1},
+		{"offer", "Let me know if you want me to draft a reply.", 1},
+		{"stacked", "Hope this helps!\nLet me know if you have questions.", 1},
+		{"other chatbot phrases", "Great question!\n\nHope this helps!\n\nBest,\n[Your Name]", 2},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			out, err := runCmd(t, tt.input, "--genre=email")
+			var wantErr error
+			if tt.want > 0 {
+				wantErr = command.ErrViolations
+			}
+			if got := strings.Count(out, " - chatbot-phrases: "); got != tt.want || !errors.Is(err, wantErr) {
+				t.Errorf("got %d chatbot phrases, want %d, err = %v:\n%s", got, tt.want, err, out)
+			}
+		})
+	}
+}
+
+func TestGenre(t *testing.T) {
+	for _, args := range [][]string{nil, {"--genre=general"}} {
+		out, err := runCmd(t, "Hope this helps!", args...)
+		if !errors.Is(err, command.ErrViolations) || !strings.Contains(out, " - chatbot-phrases: ") {
+			t.Errorf("general prose %v: err = %v, output = %q", args, err, out)
+		}
+	}
+	for _, genre := range []string{"", "unknown"} {
+		if _, err := runCmd(t, "Hope this helps!", "--genre="+genre); command.ExitCode(err) != 2 {
+			t.Errorf("invalid genre %q: err = %v, want usage error", genre, err)
+		}
 	}
 }
 

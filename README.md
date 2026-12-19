@@ -44,6 +44,7 @@ After all six builds succeed → `gh release create "$GITHUB_REF_NAME" dist/* --
 It hasn't run on GitHub yet: the package doesn't exist there and this folder isn't a git repo.
 EOF
 myoo prose_lint /tmp/prose.txt # or: cat /tmp/prose.txt | myoo prose_lint
+myoo prose_lint --genre=email reply.md
 
 # attempt to auto-fix all violations:
 # myoo prose_lint /tmp/prose.txt --fix > /tmp/prose_fixed.txt
@@ -70,6 +71,8 @@ $ myoo prose_lint /tmp/prose.txt
 (likely) AI patterns: 67.4 %
 ```
 
+Use `--genre=email` for email replies. The chatbot rule accepts `Hope this helps!` and `Let me know if you have any questions.` on their own line at the end of the message or before a sign-off such as `Kind regards,`. It still flags those phrases in the body and checks the signature for placeholders. The default is `--genre=general`.
+
 Some rules require a skill because the linter cannot detect them. `myoo prose_lint --list-rules --include-recommendations` marks them with `(manual)`:
 
 ```plain
@@ -86,7 +89,7 @@ Text in any language is checked for section numbers in headings (`## 1. Overview
 
 English text is also checked for verbs that stand in for `is` or `has` (`serves as the`, `boasts a`), light verbs with an action noun (`performs validation of`), sentences that announce the text (`This guide explains`, `Below you will find`), generic caveats (`make sure to test thoroughly`, `results may vary`) and change summaries that list what was kept (`while preserving existing behavior`). These rules came after the likelihood rates were fit, so prose_lint reports them without counting them in the estimate. Lists of 3 are found when they wrap to the next line too.
 
-A third group of English rules comes from house styles for reports and customer mail. They flag wording that rates, hedges or dramatizes a fact instead of stating it. That covers intensifiers (`very`, `extremely`), adverbs that ask to be believed (`genuinely`, `actually`), `worth noting` and `a notable exception`, false ease (`simply`, `just run`), stacked hedges (`could potentially`), trailing `, making ...` clauses and `verified rather than assuming`. They also flag hollow adjectives (`powerful`, `world-class`), objects that act like people (`the header carries the ID`, `only nine days of logs survive`), gatekeeper imagery and shop talk (`first line of defense`, `blast radius`), and a thing as the subject of what a person needs or can do (`three findings need your attention`, `the CSV lets your team track progress`). The rest cover sales-call verdicts (`is the one`, `your best bet`), slogans (`one command turns it off`), clauses that invent people who failed to act (`logins nobody has accounted for`), instructions about how to regard something (`treat those stores as affected`), corporate words (`utilize`, `obtain`, `regarding`), headings that comment on the document (`, stated up front`) and numbers written as words (`three stores`, fixed to `3 stores`). `one` on its own stays, because it is a pronoun as often as a count. These rules are unscored as well. `code_lint` leaves them out of comments, where people write `just` and `actually` freely.
+A third group of English rules comes from house styles for reports and customer mail. They flag wording that rates, hedges or dramatizes a fact instead of stating it. That covers intensifiers (`very`, `extremely`), adverbs that ask to be believed (`genuinely`, `actually`), `worth noting` and `a notable exception`, false ease (`simply`, `just run`), stacked hedges (`could potentially`), trailing `, making ...` clauses and `verified rather than assuming`. They also flag hollow adjectives (`powerful`, `world-class`), objects that act like people (`the header carries the ID`, `only nine days of logs survive`), gatekeeper imagery and shop talk (`first line of defense`, `blast radius`), and a thing as the subject of what a person needs or can do (`three findings need your attention`, `the CSV lets your team track progress`). The rest cover sales-call verdicts (`is the one`, `your best bet`), slogans (`one command turns it off`), clauses that invent people who failed to act (`logins nobody has accounted for`), instructions about how to regard something (`treat those stores as affected`), corporate wording (`utilize`, `obtain`, `with regard to`), headings that comment on the document (`, stated up front`) and numbers written as words (`three stores`, fixed to `3 stores`). `one` on its own stays, because it is a pronoun as often as a count. These rules are unscored as well. `code_lint` leaves them out of comments, where people write `just` and `actually` freely.
 
 Skills that clean up AI-generated prose run `prose_lint` in a loop. The agent fixes the reported violations and runs it again until none are left.
 

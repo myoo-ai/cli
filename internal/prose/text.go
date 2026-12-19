@@ -18,6 +18,7 @@ type text struct {
 	masks []span
 	lang  string // --lang code, Lint sets it for the language-specific detectors
 	lower string // src in lower case, see lowered
+	email bool
 	// comment marks a code comment from LintComment, which gets the Comment
 	// rules.
 	comment bool

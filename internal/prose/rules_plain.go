@@ -154,7 +154,7 @@ var regardInstruction = words(
 
 var corporateJargon = words(
 	`utili[sz](?:e|es|ed|ing|ation)`, `facilitat(?:e|es|ed|ing)`, `initiat(?:e|es|ed|ing)`,
-	`obtain(?:s|ed|ing)?`, `regarding`, `with regards? to`, `purchas(?:e|es|ed|ing)`, `demonstrat(?:e|es|ed|ing)`,
+	`obtain(?:s|ed|ing)?`, `with regards? to`, `purchas(?:e|es|ed|ing)`, `demonstrat(?:e|es|ed|ing)`,
 	`(?:argument|case|claim|conclusion|this|that|it) rests on`,
 )
 

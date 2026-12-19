@@ -58,6 +58,28 @@ func withoutOverlap(detect func(t *text) []Violation, other []phrase) func(t *te
 // sample. Human docs use those as often as chatbots do.
 var exampleIntroRe = regexp.MustCompile(`(?i)^here\b.*\b(?:example|sample|snippet|excerpt|demo|screenshot|output)s?\b`)
 
+var chatbotByLang = langDetector(func(l *language) []phrase { return l.chatbot })
+var emailClosingRe = regexp.MustCompile(`(?i)^(?:(?:i )?hope this helps|(?:please )?let me know if you have (?:any )?(?:(?:other|further|more) )?questions)[.!]?$`)
+var emailSignoffRe = regexp.MustCompile(`(?i)^(?:--|(?:(?:(?:kind|best|warm) )?regards|best|all the best|thanks|thank you|sincerely|cheers),?)[ \t]*\r?(?:\n|$)`)
+
+func detectChatbotPhrases(t *text) []Violation {
+	return slices.DeleteFunc(chatbotByLang(t), func(v Violation) bool {
+		if exampleIntroRe.MatchString(v.Detail) {
+			return true
+		}
+		if !t.email || t.lang != "en" {
+			return false
+		}
+		n, _ := t.pos(v.Start)
+		line := t.line(n)
+		if !emailClosingRe.MatchString(strings.TrimSpace(t.src[line.start:line.end])) {
+			return false
+		}
+		rest := strings.TrimSpace(t.src[line.end:])
+		return rest == "" || emailSignoffRe.MatchString(rest)
+	})
+}
+
 func quietWhen(detect func(t *text) []Violation, re *regexp.Regexp) func(t *text) []Violation {
 	return func(t *text) []Violation {
 		return slices.DeleteFunc(detect(t), func(v Violation) bool { return re.MatchString(v.Detail) })

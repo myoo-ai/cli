@@ -158,7 +158,7 @@ var Rules = []*Rule{
 		Description:    "use of conversational chatbot phrasing or an unfilled template placeholder",
 		Recommendation: "remove the phrase. deliverables should not address the reader like a chat assistant.",
 		Langs:          langsWhere(func(l *language) bool { return l.chatbot != nil }),
-		detect:         quietWhen(langDetector(func(l *language) []phrase { return l.chatbot }), exampleIntroRe),
+		detect:         detectChatbotPhrases,
 	},
 	{
 		ID:             "knowledge-cutoff",
@@ -404,7 +404,7 @@ var Rules = []*Rule{
 	},
 	{
 		ID:             "corporate-jargon",
-		Description:    "use of a corporate word where a plain one exists (`utilize`, `facilitate`, `initiate`, `obtain`, `regarding`, `purchase`, `demonstrates`, `the argument rests on`)",
+		Description:    "use of a corporate word where a plain one exists (`utilize`, `facilitate`, `initiate`, `obtain`, `with regard to`, `purchase`, `demonstrates`, `the argument rests on`)",
 		Recommendation: "use the plain word: use, help, start, get, about, buy, shows, is based on.",
 		Langs:          []string{"en"},
 		ProseOnly:      true,

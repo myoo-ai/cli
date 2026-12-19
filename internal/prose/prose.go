@@ -27,7 +27,7 @@ func Command() *command.Command {
 	return &command.Command{
 		Name:    "prose_lint",
 		Summary: "lint prose (written text) for generic AI patterns",
-		Usage:   "prose_lint [file] [--fix[=<n,...>]] [--ignore=<rule,...>] [--lang=<code>] [--list-rules [--include-recommendations]]",
+		Usage:   "prose_lint [file] [--fix[=<n,...>]] [--ignore=<rule,...>] [--lang=<code>] [--genre=<general|email>] [--list-rules [--include-recommendations]]",
 		Help: `Reads the text from the file argument or stdin and prints one line per
 violation, the evidence of AI authorship, then the estimated likelihood that
 the text was written by AI ("(likely) AI patterns: <n> %"). Exits with status
@@ -54,6 +54,7 @@ input). Rules marked (manual) in --list-rules need human or agent judgment.`,
 			{Long: "fix", Kind: command.OptionalString, Value: "n,...", Usage: "print the fixed text instead of violations (optionally only the listed violations)"},
 			{Long: "ignore", Kind: command.String, Value: "rule,...", Usage: "disable rules"},
 			{Long: "lang", Kind: command.String, Value: "code", Default: "auto", Usage: "language of the prose, auto detects it from the text"},
+			{Long: "genre", Kind: command.String, Value: "general|email", Default: "general", Usage: "email allows common English closing lines at the end of a message or before a signature"},
 			{Long: "list-rules", Kind: command.Bool, Usage: "list all rules"},
 			{Long: "include-recommendations", Kind: command.Bool, Usage: "with --list-rules, also print how to fix each rule"},
 		},
@@ -72,6 +73,10 @@ func run(env *command.Env, inv *command.Invocation) error {
 	if lang != "auto" && !langRe.MatchString(lang) {
 		return command.Usagef("invalid --lang `%s`, expected auto or a language code such as en, de, sk", lang)
 	}
+	genre := inv.String("genre")
+	if genre != "general" && genre != "email" {
+		return command.Usagef("invalid --genre `%s`, expected general or email", genre)
+	}
 	ignored, err := parseIgnore(inv.String("ignore"))
 	if err != nil {
 		return err
@@ -81,6 +86,7 @@ func run(env *command.Env, inv *command.Invocation) error {
 		return err
 	}
 	t := newText(src)
+	t.email = genre == "email"
 	if lang == "auto" {
 		lang = detectLang(t.words())
 	}

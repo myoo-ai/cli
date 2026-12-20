@@ -428,14 +428,14 @@ var Rules = []*Rule{
 	},
 	{
 		ID:             "unnecessary-context",
-		Description:    "providing context when not necessary (ex. \"What is the capital of France?\" -> \"The capital of France is Paris. Located on the Seine River in the north-central part of the country, it ...\", the second sentence is unnecessary and provides additional information beyond the scope of the original question).",
-		Recommendation: "avoid polluting outputs with information that is not important or was not requested.",
+		Description:    "answering a question the reader didn't ask, such as explaining how a check works when they asked which items to fix.",
+		Recommendation: "cut background the reader can skip without misunderstanding the answer. keep reasons they asked for and conditions they need to act safely.",
 		Manual:         true,
 	},
 	{
 		ID:             "unnecessary-specification",
-		Description:    "narrowing down assertions with qualifiers nobody asked for (ex. \"Does the API support pagination?\" -> \"Yes, the API supports pagination, specifically for list endpoints, in the current version, when called over HTTPS\", where the qualifiers restate scope instead of answering).",
-		Recommendation: "answer at the precision the reader needs and drop qualifiers that do not change the meaning.",
+		Description:    "adding detail the reader can't use, such as a build number in a compliment.",
+		Recommendation: "keep identifiers that distinguish the affected item and limits that change the claim.",
 		Manual:         true,
 	},
 	{

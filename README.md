@@ -76,8 +76,8 @@ Use `--genre=email` for email replies. The chatbot rule accepts `Hope this helps
 Some rules require a skill because the linter cannot detect them. `myoo prose_lint --list-rules --include-recommendations` marks them with `(manual)`:
 
 ```plain
-unnecessary-context (manual): providing context when not necessary (ex. "What is the capital of France?" -> "The capital of France is Paris. Located on the Seine River in the north-central part of the country, it ...", the second sentence is unnecessary and provides additional information beyond the scope of the original question). avoid polluting outputs with information that is not important or was not requested.
-unnecessary-specification (manual): narrowing down assertions with qualifiers nobody asked for (ex. "Does the API support pagination?" -> "Yes, the API supports pagination, specifically for list endpoints, in the current version, when called over HTTPS", where the qualifiers restate scope instead of answering). answer at the precision the reader needs and drop qualifiers that do not change the meaning.
+unnecessary-context (manual): answering a question the reader didn't ask, such as explaining how a check works when they asked which items to fix. cut background the reader can skip without misunderstanding the answer. keep reasons they asked for and conditions they need to act safely.
+unnecessary-specification (manual): adding detail the reader can't use, such as a build number in a compliment. keep identifiers that distinguish the affected item and limits that change the claim.
 stating-the-obvious (manual): explaining what readers understand intuitively (ex. "Click the copy button to copy the text" next to a copy icon). remove remarks and instructions that do not tell the reader anything new.
 ```
 

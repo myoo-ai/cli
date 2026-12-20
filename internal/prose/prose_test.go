@@ -610,19 +610,23 @@ func TestListRules(t *testing.T) {
 	if lines[0] != "# format: "+rulesFormat || len(lines) != len(Rules)+1 {
 		t.Fatalf("unexpected list:\n%s", out)
 	}
-	if !strings.Contains(out, "unnecessary-context (manual): providing context when not necessary") {
-		t.Errorf("manual rule missing:\n%s", out)
+	withAdvice, err := runCmd(t, "", "--list-rules", "--include-recommendations")
+	if err != nil {
+		t.Fatal(err)
 	}
-	if strings.Contains(out, "avoid polluting outputs") {
-		t.Error("recommendations printed without --include-recommendations")
-	}
-	out, _ = runCmd(t, "", "--list-rules", "--include-recommendations")
-	if !strings.Contains(out, "avoid polluting outputs with information that is not important or was not requested.") {
-		t.Errorf("recommendations missing:\n%s", out)
-	}
-	for _, r := range Rules {
+	for i, r := range Rules {
 		if r.Manual != (r.detect == nil) {
 			t.Errorf("rule %s: Manual=%v but detector set=%v", r.ID, r.Manual, r.detect != nil)
+		}
+		if !r.Manual {
+			continue
+		}
+		line := lines[i+1]
+		if !strings.HasPrefix(line, r.ID+" (manual): ") {
+			t.Errorf("manual rule missing: %s", r.ID)
+		}
+		if strings.Contains(line, r.Recommendation) || !strings.Contains(withAdvice, line+" "+r.Recommendation+"\n") {
+			t.Errorf("%s: expected advice only with --include-recommendations", r.ID)
 		}
 	}
 }
